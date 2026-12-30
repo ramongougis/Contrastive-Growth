@@ -5,7 +5,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
 </p>
 
-<h4 align="center">Controlled Multi-Scale (x + 1) Contrastive Twin Studies of Function-Preserving FFN Expansion, Plato's Key Representation Geometry, and OCV-Gated Continual Learning</h4>
+<h4 align="center">Controlled, Multi-Scale Contrastive Model Studies of Function-Preserving FFN Expansion, Plato's Key Representation Geometry, and OCV-Gated Continual Learning</h4>
 
 ## Overview
 
