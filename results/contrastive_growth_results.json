@@ -1,0 +1,70 @@
+{
+  "device": "cuda",
+  "architecture": "MiniGPT (custom nanoGPT-style Pre-LN Transformer: RMSNorm, causal SDPA, tied GPT-2 50,257-vocab embeddings, learned 128-token pos embeddings, key-value SiLU FFN; trained from scratch)",
+  "datasets": {
+    "domain_a_wikitext103": {
+      "train_tokens": 2000000,
+      "fraction_of_wt103": "~1.7% of full 117M-token WT-103",
+      "val_tokens": 120000,
+      "steps": 400,
+      "tokens_seen": 819200
+    },
+    "domain_b_tinystories": {
+      "train_tokens": 277824,
+      "val_tokens": 60986,
+      "steps": 250,
+      "tokens_seen": 512000
+    }
+  },
+  "part1_multiscale_twins": {
+    "S1_small (d=128, d_ff=128->+32)": {
+      "d": 128,
+      "d_ff": 128,
+      "n_extra": 32,
+      "step0_max_logit_diff": 0.0,
+      "base_m0_val_a": 6.2330,
+      "base_m0_val_b": 7.9708,
+      "twins": [
+        {"twin": "M_1", "val_a": 6.2001, "shared_weight_rel_drift_L2": 0.509, "per_slot_energy_share_L2": 0.599, "plato_residual_L2": {"plato_cos": 0.9004, "raw_cos": 0.7753, "plato_r2": 0.8195}},
+        {"twin": "M_2", "val_a": 6.1968, "shared_weight_rel_drift_L2": 0.539, "per_slot_energy_share_L2": 0.581, "plato_residual_L2": {"plato_cos": 0.8931, "raw_cos": 0.7392, "plato_r2": 0.8051}},
+        {"twin": "M_3", "val_a": 6.1830, "shared_weight_rel_drift_L2": 0.525, "per_slot_energy_share_L2": 0.442, "plato_residual_L2": {"plato_cos": 0.9003, "raw_cos": 0.7716, "plato_r2": 0.8191}}
+      ],
+      "orth_complement_L2": {
+        "mean_var_frac": 0.0004,
+        "cross_twin_plato_cos": 0.2657,
+        "cross_twin_plato_r2": 0.0660,
+        "random_subspace_ctrl_cos": 0.8003,
+        "random_subspace_ctrl_r2": 0.5715
+      }
+    },
+    "S2_wider (d=256, d_ff=256->+64)": {
+      "d": 256,
+      "d_ff": 256,
+      "n_extra": 64,
+      "step0_max_logit_diff": 0.0,
+      "base_m0_val_a": 6.3318,
+      "base_m0_val_b": 7.8173,
+      "twins": [
+        {"twin": "M_1", "val_a": 6.3573, "shared_weight_rel_drift_L2": 0.685, "per_slot_energy_share_L2": 0.696, "plato_residual_L2": {"plato_cos": 0.8255, "raw_cos": 0.6606, "plato_r2": 0.7048}},
+        {"twin": "M_2", "val_a": 6.3960, "shared_weight_rel_drift_L2": 0.746, "per_slot_energy_share_L2": 0.583, "plato_residual_L2": {"plato_cos": 0.8065, "raw_cos": 0.5176, "plato_r2": 0.6580}},
+        {"twin": "M_3", "val_a": 6.3774, "shared_weight_rel_drift_L2": 0.733, "per_slot_energy_share_L2": 0.652, "plato_residual_L2": {"plato_cos": 0.8218, "raw_cos": 0.5429, "plato_r2": 0.6956}}
+      ],
+      "orth_complement_L2": {
+        "mean_var_frac": 0.0001,
+        "cross_twin_plato_cos": 0.0633,
+        "cross_twin_plato_r2": -0.0329,
+        "random_subspace_ctrl_cos": 0.7171,
+        "random_subspace_ctrl_r2": 0.5151
+      }
+    }
+  },
+  "part2_continual_learning": [
+    {"arm": "BASE M_0 (before Domain B)", "old_val_wt103": 6.3318, "forgetting_delta": 0.0, "new_val_tinystories": 7.8173, "learning_gain": 0.0, "net_gain_minus_forget": 0.0},
+    {"arm": "1. Full Fine-Tune (d_ff=256, no growth)", "old_val_wt103": 8.8372, "forgetting_delta": 2.5054, "new_val_tinystories": 4.3088, "learning_gain": 3.5084, "net_gain_minus_forget": 1.0031},
+    {"arm": "2. Append +64 FFN (Full Unfrozen)", "old_val_wt103": 8.9684, "forgetting_delta": 2.6366, "new_val_tinystories": 4.3148, "learning_gain": 3.5024, "net_gain_minus_forget": 0.8658},
+    {"arm": "3. Append +64 FFN (Frozen Core, SiLU)", "old_val_wt103": 7.4444, "forgetting_delta": 1.1126, "new_val_tinystories": 6.2715, "learning_gain": 1.5458, "net_gain_minus_forget": 0.4332},
+    {"arm": "4. Append +64 FFN (Frozen Core + OCV ReLU Gate)", "old_val_wt103": 7.2121, "forgetting_delta": 0.8803, "new_val_tinystories": 6.2787, "learning_gain": 1.5385, "net_gain_minus_forget": 0.6582},
+    {"arm": "5. Append +128 FFN (Frozen Core + OCV ReLU Gate)", "old_val_wt103": 7.3143, "forgetting_delta": 0.9825, "new_val_tinystories": 6.2541, "learning_gain": 1.5631, "net_gain_minus_forget": 0.5806},
+    {"arm": "6. Append +128 FFN (Frozen Core + OCV + 10% Rep)", "old_val_wt103": 6.4172, "forgetting_delta": 0.0854, "new_val_tinystories": 6.2672, "learning_gain": 1.5501, "net_gain_minus_forget": 1.4647}
+  ]
+}
