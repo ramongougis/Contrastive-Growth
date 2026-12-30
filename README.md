@@ -1,4 +1,4 @@
-<h1 align="center">Contrastive-Growth</h1>
+<h1 align="center">Contrastive Growth</h1>
 
 <p align="center">
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg" alt="Python 3.10+"></a>
@@ -9,7 +9,7 @@
 
 ## Overview
 
-**Contrastive-Growth** is a self-contained, single-GPU empirical study investigating two linked questions about in-place Transformer expansion and continual learning:
+**Contrastive Growth** is a self-contained, single-GPU empirical study investigating two linked questions about in-place Transformer expansion and continual learning:
 
 1. **Part 1 — Contrastive `(x + 1)` Twin Geometry:** If we train a base Transformer $M_0$ (FFN width $d_{\text{ff}}$) alongside $x = 3$ matched twin models $M_1, M_2, M_3$ (width $d_{\text{ff}} + n$) initialized **bit-for-bit identically** on all shared weights, with **exact `0.00000000` step-0 function preservation** on the appended $+n$ FFN key-value slots (`W_in_extra ~ N(0, 0.02)` across 3 independent random seeds, `W_out_extra = 0`) and **identical batch order**, how do raw weights, representation geometry (after [Plato's Key](https://arxiv.org/abs/2612.33762) Procrustes alignment), and the $+n$-D orthogonal complement behave across model scales?
 2. **Part 2 — OCV-Gated In-Place FFN Key-Value Continual Growth:** Because a Transformer FFN is a sum of independent key-value slots ($\mathrm{FFN}(h) = \sum_k \sigma(h \cdot k_k)\,v_k$), can we append $+n$ new FFN slots **in-place without shifting a single existing weight or altering `RMSNorm` width**, freeze the core model, and guard the new slots with an [OCV](https://github.com/ramongougis/ocv)-style `ReLU(h · k - τ)` dormancy threshold calibrated on the old domain to eliminate catastrophic forgetting on a sharp domain shift (**WikiText-103 → TinyStories**)?
